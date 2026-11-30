@@ -555,6 +555,9 @@
   #dock .chip { flex: none; font-size: 17px; padding: 5px 12px 5px 5px; background: #fff; box-shadow: 0 1px 4px rgba(60,80,140,.12); }
   #dock .chip:last-child { background: #e0edff; box-shadow: 0 0 0 2px #93c5fd inset; }
   #dockRight { display: flex; align-items: center; gap: 12px; flex: none; }
+  /* 뽑기 버튼은 띠 한가운데: 왼쪽 뽑힌 순서 | 가운데 뽑기 | 오른쪽 설정 */
+  body[data-view="draw"] #dock { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
+  #dockRight { justify-self: end; min-width: 0; }
   #dock .toolbar { position: static; transform: none; background: transparent; box-shadow: none; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; display: flex; }
   #dock #drawBtn {
     position: static; transform: none; font-size: 26px; padding: 12px 46px;
@@ -601,6 +604,7 @@
 <header class="view v-draw"><h1>오늘의 <span>물방울</span>은 누구?</h1></header>
 <div id="dock" class="view v-draw flex">
   <div id="history" class="view"></div>
+  <button id="drawBtn">뽑기</button>
   <div id="dockRight">
     <div id="toolbar" class="toolbar">
       <div class="seg" id="repSeg"><button data-r="0">중복 피함</button><button data-r="1">중복 허용</button></div>
@@ -608,7 +612,6 @@
       <button class="tb listOpen">✏️ 명단</button>
       <button class="tb" id="resetBtn">↺ 초기화</button>
     </div>
-    <button id="drawBtn">뽑기</button>
   </div>
 </div>
 <div id="srcBubble" class="bubble"></div>
