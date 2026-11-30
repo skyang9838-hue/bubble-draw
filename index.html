@@ -1157,6 +1157,8 @@
   document.body.dataset.view = state.view;
   renderHistory();
   refreshMain();
+  // 이 컴퓨터에 명단이 없으면 첫 화면부터 명단 넣기
+  if (!state.students.length) openList();
 })();
 </script>
 </body>
