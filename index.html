@@ -315,23 +315,55 @@
   }
   .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
   .btn.danger { color: #dc2626; border-color: #f3c4c4; }
-  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--sub); margin-bottom: 10px; }
-  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 4px; vertical-align: -1px; }
-  #roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
-  .stu {
-    font: inherit; font-size: 16px; font-weight: 700; padding: 12px 8px; border-radius: 14px; cursor: pointer;
-    border: 2px solid #e2e8f5; background: #f8faff; color: var(--ink); position: relative;
+  /* 맨 위 저장 띠 */
+  #saveBand {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px;
+    margin: -8px -12px 18px; padding: 12px 16px; border-radius: 16px;
+    background: #ecfdf5; border: 1.5px solid #a7f3d0; color: #065f46; font-size: 16px;
   }
-  .stu .g { font-size: 12px; font-weight: 700; margin-left: 4px; }
+  #saveBand .ic { font-size: 20px; }
+  #saveWhen { font-weight: 800; color: #059669; padding: 2px 10px; border-radius: 999px; background: #d1fae5; }
+  #saveBand small { flex-basis: 100%; padding-left: 30px; font-size: 13px; color: #047857; }
+  #saveBand.flash #saveWhen { animation: saved .9s ease-out; }
+  @keyframes saved { 0% { background: #34d399; color: #fff; transform: scale(1.12); } 100% { background: #d1fae5; transform: scale(1); } }
+  #saveBand.bad { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+  #saveBand.bad #saveWhen { background: #fee2e2; color: #dc2626; }
+
+  /* 세 칸: 꼭 뽑기 / 몰래 빼기 / 보통 */
+  .zones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .zone { border-radius: 18px; padding: 12px 14px 14px; border: 2px solid; }
+  .z-normal { grid-column: 1 / -1; background: #f8faff; border-color: #e2e8f5; }
+  .z-must { background: #fffbeb; border-color: #fbbf24; }
+  .z-out { background: #fef2f2; border-color: #fca5a5; }
+  .zh { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .zh b { font-size: 18px; }
+  .z-must .zh b { color: #b45309; }
+  .z-out .zh b { color: #b91c1c; }
+  .zh small { font-size: 13px; color: var(--sub); }
+  .zc { margin-left: auto; font-size: 14px; font-weight: 800; color: var(--sub); }
+  .zbody { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; align-content: flex-start; }
+  .zempty { font-size: 14px; color: #9aa6bd; align-self: center; }
+  .stu {
+    display: inline-flex; align-items: center; gap: 2px;
+    font-size: 16px; font-weight: 700; padding: 5px 5px 5px 12px; border-radius: 12px;
+    border: 1.5px solid #dfe6f3; background: #fff; color: var(--ink); position: relative;
+  }
+  .stu .g { font-size: 12px; font-weight: 700; margin: 0 4px 0 3px; }
   .stu .g.m { color: #2563eb; }
   .stu .g.f { color: #db2777; }
-  .stu.must { border-color: #f59e0b; background: #fff7e6; }
-  .stu.must::before { content: "★"; color: #f59e0b; margin-right: 4px; }
-  .stu.out { border-color: #e5e7eb; background: #f3f4f6; color: #9ca3af; text-decoration: line-through; }
-  .stu.done::after {
-    content: "뽑힘"; position: absolute; top: -8px; right: -6px; font-size: 11px; padding: 2px 6px;
-    border-radius: 999px; background: var(--blue); color: #fff; text-decoration: none;
+  .stu button {
+    font: inherit; font-size: 15px; width: 30px; height: 30px; border-radius: 9px; border: 0; cursor: pointer;
+    background: transparent; display: grid; place-items: center; padding: 0;
   }
+  .stu button.toMust { color: #f59e0b; font-size: 17px; }
+  .stu button.toMust:hover { background: #fef3c7; }
+  .stu button.toOut:hover { background: #fee2e2; }
+  .stu button.back { color: #64748b; font-size: 14px; font-weight: 800; }
+  .stu button.back:hover { background: #e2e8f0; }
+  .z-must .stu { border-color: #fbbf24; background: #fff; }
+  .z-out .stu { border-color: #fca5a5; background: #fff; }
+  .stu.done { opacity: .45; }
+  .stu.done .nm::after { content: " (뽑힘)"; font-size: 12px; color: var(--sub); }
   .stats { font-size: 14px; color: var(--sub); margin-top: 10px; }
 
   /* 명단 바꾸기 */
@@ -549,6 +581,7 @@
 
 <div id="panel">
   <div class="sheet">
+    <div id="saveBand"><span class="ic">💾</span><b>이 컴퓨터에 자동 저장돼요</b><span id="saveWhen">저장됨 ✓</span><small>인터넷으로 보내지 않아요 · 다른 컴퓨터에선 명단을 다시 넣어야 해요</small></div>
     <h2>선생님 화면</h2>
     <p class="lead">아이들 앞 화면에 띄우기 전에 정해 두세요. 이 창은 오른쪽 아래를 1초 꾹 누르거나 <b>Ctrl+Shift+S</b>로 열려요. 닫기는 Esc.</p>
 
@@ -558,13 +591,21 @@
       <span class="stats" style="margin:0">같은 이름이면 정해 둔 상태(빼기·꼭)는 그대로 남아요.</span>
     </div>
 
-    <h3>2. 누르면 상태가 바뀌어요</h3>
-    <div class="legend">
-      <span><i style="background:#f8faff;border:2px solid #e2e8f5"></i>보통 (무작위)</span>
-      <span><i style="background:#fff7e6;border:2px solid #f59e0b"></i>★ 꼭 뽑기 (먼저 나옴)</span>
-      <span><i style="background:#f3f4f6;border:2px solid #e5e7eb"></i>몰래 빼기 (뽑기·팀 모두 안 나옴)</span>
+    <h3>2. 꼭 뽑기 · 몰래 빼기</h3>
+    <div class="zones">
+      <div class="zone z-must">
+        <div class="zh"><b>★ 꼭 뽑기</b><small>먼저 나와요 · 이 안에서는 무작위</small><span class="zc" id="cMust"></span></div>
+        <div class="zbody" id="zMust"></div>
+      </div>
+      <div class="zone z-out">
+        <div class="zh"><b>🚫 몰래 빼기</b><small>뽑기·팀 가르기 모두 안 나와요</small><span class="zc" id="cOut"></span></div>
+        <div class="zbody" id="zOut"></div>
+      </div>
+      <div class="zone z-normal">
+        <div class="zh"><b>보통</b><small>무작위 · 이름 옆 ★ 누르면 꼭 뽑기, 🚫 누르면 몰래 빼기</small><span class="zc" id="cNormal"></span></div>
+        <div class="zbody" id="zNormal"></div>
+      </div>
     </div>
-    <div id="roster"></div>
     <div class="stats" id="stats"></div>
 
     <h3>3. 뽑기</h3>
@@ -595,7 +636,17 @@
   if (state.view !== 'team') state.view = 'draw';
   // 예전 명단(남녀 없음)은 남학생 칸으로
   state.students.forEach(s => { if (s.g !== 'm' && s.g !== 'f') s.g = 'm'; });
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const save = () => {
+    let ok = true;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { ok = false; }
+    // 선생님 화면 맨 위 띠에 "방금 저장됨" 반짝
+    const band = document.getElementById('saveBand'), when = document.getElementById('saveWhen');
+    if (band && when) {
+      when.textContent = ok ? '방금 저장됨 ✓' : '저장 안 됨 (이 브라우저가 저장을 막음)';
+      band.classList.toggle('bad', !ok);
+      band.classList.remove('flash'); void band.offsetWidth; band.classList.add('flash');
+    }
+  };
 
   // ---------- 무작위 ----------
   const rand = (n) => {
@@ -1096,23 +1147,38 @@
   }
 
   function renderRoster() {
-    const box = $('roster');
-    box.innerHTML = '';
+    const zones = { must: $('zMust'), out: $('zOut'), normal: $('zNormal') };
+    Object.values(zones).forEach(z => z.innerHTML = '');
+    const setMode = (s, m) => { s.mode = m; save(); renderRoster(); };
+    const btn = (cls, txt, title, fn) => {
+      const x = document.createElement('button');
+      x.className = cls; x.textContent = txt; x.title = title;
+      x.addEventListener('click', fn);
+      return x;
+    };
     state.students.forEach(s => {
-      const b = document.createElement('button');
-      b.className = 'stu' + (s.mode !== 'normal' ? ' ' + s.mode : '') + (state.drawn.includes(s.name) ? ' done' : '');
-      b.textContent = s.name;
+      const c = document.createElement('span');
+      c.className = 'stu' + (state.drawn.includes(s.name) ? ' done' : '');
+      const nm = document.createElement('span');
+      nm.className = 'nm'; nm.textContent = s.name;
       const g = document.createElement('span');
       g.className = 'g ' + s.g;
       g.textContent = s.g === 'm' ? '남' : '여';
-      b.appendChild(g);
-      b.addEventListener('click', () => {
-        s.mode = s.mode === 'normal' ? 'must' : s.mode === 'must' ? 'out' : 'normal';
-        save();
-        renderRoster();
-      });
-      box.appendChild(b);
+      c.append(nm, g);
+      if (s.mode === 'normal') {
+        c.append(btn('toMust', '★', '꼭 뽑기로', () => setMode(s, 'must')),
+                 btn('toOut', '🚫', '몰래 빼기로', () => setMode(s, 'out')));
+      } else {
+        c.append(btn('back', '✕', '보통으로 되돌리기', () => setMode(s, 'normal')));
+      }
+      (zones[s.mode] || zones.normal).appendChild(c);
     });
+    const empty = { must: '보통 칸에서 ★를 누르면 여기로 와요', out: '보통 칸에서 🚫를 누르면 여기로 와요', normal: '모두 옮겼어요' };
+    for (const k in zones) {
+      if (!zones[k].children.length) { const e = document.createElement('span'); e.className = 'zempty'; e.textContent = state.students.length ? empty[k] : '명단을 먼저 넣어 주세요'; zones[k].appendChild(e); }
+    }
+    const cnt = m => state.students.filter(s => s.mode === m).length + '명';
+    $('cMust').textContent = cnt('must'); $('cOut').textContent = cnt('out'); $('cNormal').textContent = cnt('normal');
     const must = state.students.filter(s => s.mode === 'must').length;
     const out = state.students.filter(s => s.mode === 'out').length;
     const m = state.students.filter(s => s.g === 'm').length;
