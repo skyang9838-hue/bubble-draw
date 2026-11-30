@@ -664,7 +664,7 @@
   }
   function renderTeams() {
     const box = $('teams');
-    box.className = 'n' + state.teamN;
+    box.className = 'view n' + state.teamN;
     document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', state.teams && +b.dataset.n === state.teamN));
     $('reshuffle').hidden = !state.teams;
     box.innerHTML = '';
