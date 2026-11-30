@@ -396,6 +396,58 @@
   #toast { top: auto; bottom: 90px; }
   body[data-view="team"] #toast { bottom: 100px; }
   .listCol textarea { height: min(200px, 28vh); line-height: 1.6; }
+
+  /* ===== 모드 스위치 + 같은 자리 큰 버튼 (11/30 둘째) ===== */
+  #modeSwitch {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 12;
+    display: flex; padding: 6px; border-radius: 999px;
+    background: rgba(255,255,255,.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(60,80,160,.14), 0 0 0 1px rgba(255,255,255,.9) inset;
+  }
+  #modeSwitch button {
+    font: inherit; font-size: 20px; font-weight: 800; color: var(--sub);
+    padding: 11px 30px; border-radius: 999px; border: 0; background: transparent; cursor: pointer;
+    transition: background .2s, color .2s, box-shadow .2s;
+  }
+  #modeSwitch button:hover { color: var(--ink); }
+  body[data-view="draw"] #modeSwitch [data-v="draw"],
+  body[data-view="team"] #modeSwitch [data-v="team"] {
+    background: linear-gradient(135deg, var(--blue), var(--blue2)); color: #fff;
+    box-shadow: 0 6px 16px rgba(79,70,229,.3);
+  }
+  header { top: 92px; }
+  header h1 { font-size: clamp(26px, 3.4vw, 42px); }
+  /* 큰 버튼: 두 모드 모두 같은 자리 */
+  #drawBtn { bottom: 84px; }
+  #teamTool #reshuffle, #reshuffle {
+    position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 11; margin: 0;
+    font-size: clamp(26px, 3.2vw, 38px); padding: 22px 64px;
+    box-shadow: 0 12px 30px rgba(79,70,229,.35), inset 0 2px 0 rgba(255,255,255,.35);
+    transition: transform .15s, box-shadow .15s, opacity .2s;
+  }
+  #reshuffle:hover { transform: translateX(-50%) translateY(-2px); }
+  #reshuffle:active { transform: translateX(-50%) scale(.97); }
+  body:not([data-view="team"]) #reshuffle { display: none; }
+  /* 작은 설정 줄 */
+  .toolbar { bottom: 14px; padding: 4px; }
+  .toolbar .tb { font-size: 15px; padding: 8px 14px; }
+  .toolbar .seg button, #teamTool .seg button { font-size: 15px; padding: 6px 13px; }
+  .toolbar .label { font-size: 14px; font-weight: 800; color: var(--sub); padding: 0 6px 0 10px; }
+  /* 뽑힌 사람 줄: 큰 버튼 위, 이름 카드에 안 흐려지게 */
+  #history { bottom: 182px; z-index: 11; padding: 0 40px; }
+  #reveal .card { margin-bottom: 190px; }
+  /* 저장 안내: 눈에 띄지 않게, 그래도 알 수 있게 */
+  #saveNote {
+    position: fixed; left: 18px; bottom: 16px; z-index: 5; pointer-events: none;
+    font-size: 13px; font-weight: 600; color: var(--sub); opacity: .75;
+    display: flex; align-items: center; gap: 5px;
+  }
+  @media (max-width: 1100px) { #saveNote { display: none; } }
+  .listFoot { align-items: center; }
+  .listFoot .note { margin-right: auto; font-size: 14px; color: var(--sub); line-height: 1.5; }
+  #teams { top: 86px; bottom: 182px; }
+  #toast { bottom: auto; top: 86px; }
+  body[data-view="team"] #toast { bottom: auto; }
 </style>
 </head>
 <body data-view="draw">
@@ -406,6 +458,7 @@
 
 
 <!-- 뽑기 -->
+<nav id="modeSwitch"><button data-v="draw">🫧 뽑기</button><button data-v="team">👥 팀 가르기</button></nav>
 <header class="view v-draw"><h1>오늘의 <span>물방울</span>은 누구?</h1></header>
 <button id="drawBtn" class="view v-draw">뽑기</button>
 <div id="history" class="view"></div>
@@ -414,21 +467,20 @@
   <span class="sep"></span>
   <button class="tb listOpen">✏️ 명단</button>
   <button class="tb" id="resetBtn">↺ 초기화</button>
-  <span class="sep"></span>
-  <button class="tb teamGo" id="goTeam">👥 팀 가르기</button>
 </div>
 <div id="srcBubble" class="bubble"></div>
 
 <!-- 팀 가르기 -->
 <div id="teamTool" class="toolbar view v-team flex">
-  <button class="tb" id="backBtn">🫧 뽑기로</button>
-  <span class="sep"></span>
+  <span class="label">팀 수</span>
   <div class="seg teamSeg"><button data-n="2">2팀</button><button data-n="3">3팀</button><button data-n="4">4팀</button><button data-n="5">5팀</button><button data-n="6">6팀</button></div>
-  <button id="reshuffle">팀 가르기</button>
+  <span class="sep"></span>
   <button class="tb listOpen">✏️ 명단</button>
   <button class="tb" id="teamReset">↺ 초기화</button>
 </div>
+<button id="reshuffle">🔀 팀 가르기</button>
 <div id="toast"></div>
+<div id="saveNote">🔒 명단은 이 컴퓨터에만 저장돼요</div>
 <div id="teams" class="view"></div>
 
 <div id="empty">
@@ -466,6 +518,7 @@
       </label>
     </div>
     <div class="listFoot">
+      <span class="note">🔒 이 컴퓨터 브라우저에만 저장돼요. 인터넷으로 보내지 않아요.<br>다른 컴퓨터에서 열면 다시 넣어야 해요.</span>
       <button id="listCancel">취소</button>
       <button id="listSave">저장</button>
     </div>
@@ -846,7 +899,7 @@
     box.className = 'view n' + state.teamN;
     document.querySelectorAll('.teamSeg button').forEach(b => b.classList.toggle('on', state.view === 'team' && +b.dataset.n === state.teamN));
     document.querySelectorAll('#repSeg button').forEach(b => b.classList.toggle('on', +b.dataset.r === (state.repeat ? 1 : 0)));
-    $('reshuffle').textContent = (state.teams && state.teams.length === state.teamN) ? '🔀 다시 가르기' : '팀 가르기';
+    $('reshuffle').textContent = (state.teams && state.teams.length === state.teamN) ? '🔀 다시 가르기' : '🔀 팀 가르기';
     $('reshuffle').disabled = teamBusy;
     if (teamBusy) return;
     box.innerHTML = '';
@@ -937,7 +990,7 @@
     state.teamN = +b.dataset.n; save(); renderTeams();
   }));
   $('reshuffle').addEventListener('click', () => divide(state.teamN));
-  $('goTeam').addEventListener('click', () => go('team'));
+  document.querySelectorAll('#modeSwitch button').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
   let toastT = null;
   function toast(msg) {
     $('toast').textContent = msg; $('toast').classList.add('on');
@@ -962,7 +1015,7 @@
     document.body.dataset.view = view;
     refreshMain();
   }
-  $('backBtn').addEventListener('click', () => go('draw'));
+
 
   function refreshMain() {
     const hasList = state.students.length > 0;
