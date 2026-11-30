@@ -1376,7 +1376,15 @@
   function renderRoster() {
     const zones = { must: $('zMust'), out: $('zOut'), normal: $('zNormal') };
     Object.values(zones).forEach(z => z.innerHTML = '');
-    const setMode = (s, m) => { s.mode = m; save(); renderRoster(); };
+    const setMode = (s, m) => {
+      s.mode = m;
+      // 몰래 빼기면 이미 갈라 둔 팀에서도 바로 빼기
+      if (m === 'out' && state.teams) {
+        state.teams.forEach(t => ['m', 'f', 'names'].forEach(k => { if (t[k]) t[k] = t[k].filter(x => x !== s.name); }));
+        renderTeams();
+      }
+      save(); renderRoster();
+    };
     const btn = (cls, txt, title, fn) => {
       const x = document.createElement('button');
       x.className = cls; x.textContent = txt; x.title = title;
