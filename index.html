@@ -48,6 +48,14 @@
     transition: transform .9s cubic-bezier(.2,.8,.2,1);
     z-index: 5;
   }
+  /* 뽑기 버튼에서 쏘아 올린 방울: 둘레를 진하게 해 배경 방울과 구분 */
+  .bubble.chosen-shot {
+    background:
+      radial-gradient(circle at 30% 28%, rgba(255,255,255,.98) 0 8%, rgba(255,255,255,0) 9%),
+      radial-gradient(circle at 68% 74%, rgba(255,255,255,.6) 0 4%, rgba(255,255,255,0) 5%),
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,.35) 50%, rgba(120,180,255,.55) 70%, rgba(180,140,255,.7) 85%, rgba(255,255,255,.95) 100%);
+    box-shadow: inset 0 0 30px rgba(255,255,255,.8), 0 18px 50px rgba(79,70,229,.25);
+  }
   .bubble.wobble { animation: wobble .5s ease-in-out infinite; }
   .bubble.shake { animation: wobble .18s ease-in-out infinite; }
   @keyframes wobble {
@@ -264,6 +272,20 @@
     background: rgba(59,130,246,.25); transition: width 1s linear, height 1s linear;
   }
   #secret.holding::after { width: 40px; height: 40px; }
+  /* 평소엔 아주 옅은 점 하나, 마우스를 올린 사람(샘)만 말풍선을 봄 */
+  #secret::before {
+    content: ""; position: absolute; right: 22px; bottom: 22px; width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(91,107,136,.22); transition: background .2s;
+  }
+  #secret:hover::before { background: rgba(59,130,246,.6); }
+  #secret .tip {
+    position: absolute; right: 14px; bottom: 58px; white-space: nowrap;
+    font-size: 14px; font-weight: 600; color: #fff; background: rgba(29,42,68,.88);
+    padding: 7px 12px; border-radius: 10px; pointer-events: none;
+    opacity: 0; transform: translateY(4px); transition: opacity .2s .4s, transform .2s .4s;
+  }
+  #secret:hover .tip { opacity: 1; transform: none; }
+  #secret.holding .tip { opacity: 0; transition-delay: 0s; }
 
   /* 선생님 화면 */
   #panel {
@@ -496,7 +518,7 @@
   </div>
 </div>
 
-<div id="secret" title=""></div>
+<div id="secret" title=""><span class="tip">1초 꾹 누르면 선생님 화면 (꼭 뽑기·몰래 빼기)</span></div>
 
 <div id="listModal">
   <div class="listSheet">
@@ -518,7 +540,7 @@
       </label>
     </div>
     <div class="listFoot">
-      <span class="note">🔒 이 컴퓨터 브라우저에만 저장돼요. 인터넷으로 보내지 않아요.<br>다른 컴퓨터에서 열면 다시 넣어야 해요.</span>
+      <span class="note">🔒 이 컴퓨터 브라우저에만 저장돼요. 인터넷으로 보내지 않아요.<br>다른 컴퓨터에서 열면 다시 넣어야 해요.<br>🤫 꼭 뽑기·몰래 빼기: 화면 오른쪽 아래를 1초 꾹 (또는 Ctrl+Shift+S)</span>
       <button id="listCancel">취소</button>
       <button id="listSave">저장</button>
     </div>
@@ -667,6 +689,24 @@
     o.start(t); o.stop(t + 0.12);
     noiseHit(t, 0.12, 0.05, 2500);
   }
+  // 방울이 쏘아 올라갈 때: 뾰롱·뾰롱·뾰롱 (낮은음 → 높은음 3번)
+  function bloop() {
+    if (!audio()) return;
+    const t0 = actx.currentTime + 0.01;
+    [0, 0.16, 0.32].forEach((d, i) => {
+      const t = t0 + d;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(190 + i * 40, t);
+      o.frequency.exponentialRampToValueAtTime(1250 + i * 80, t + 0.13);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.42, t + 0.02);
+      g.gain.setValueAtTime(0.42, t + 0.1);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+      o.connect(g).connect(master);
+      o.start(t); o.stop(t + 0.17);
+    });
+  }
   // 쾅! 터질 때
   function pop() {
     if (!audio()) return;
@@ -786,31 +826,45 @@
     $('drawBtn').disabled = true;
     audio();
 
+    // 뽑기 버튼 자리에서 작은 방울이 뽁 쏘아 올라가 커지고, 확 부풀었다가 통 튕겨 가운데 자리 잡기
     const cx = W() / 2, cy = H() / 2;
-    let best = null, bd = Infinity;
-    for (const b of bubbles) {
-      if (b.busy) continue;
-      const d = Math.hypot(b.x + b.r - cx, b.y + b.r - cy);
-      if (d < bd && b.y < H() - 2 * b.r && b.y > 0) { bd = d; best = b; }
+    const R = 220;                                  // 다 커진 방울 반지름
+    const sx = cx, sy = H() - 150;                  // 출발점 (뽑기 버튼 위)
+    const el = document.createElement('div');
+    el.className = 'bubble chosen-shot';
+    el.style.width = el.style.height = (R * 2) + 'px';
+    el.style.zIndex = 5;
+    stage.appendChild(el);
+    const at = (x, y, s) => `translate(${x - R}px, ${y - R}px) scale(${s})`;
+    const LAUNCH = 1050;
+    bloop();
+    el.animate([
+      { transform: at(sx, sy, 0.05), offset: 0, easing: 'cubic-bezier(.35,.55,.45,1)' },
+      { transform: at(cx, cy - 40, 1.22), offset: 0.55, easing: 'ease-in-out' },
+      { transform: at(cx, cy + 10, 0.9), offset: 0.75, easing: 'ease-in-out' },
+      { transform: at(cx, cy - 4, 1.04), offset: 0.88, easing: 'ease-out' },
+      { transform: at(cx, cy, 1), offset: 1 },
+    ], { duration: LAUNCH, fill: 'forwards' });
+    // 올라가는 동안 꼬리 방울 몇 개
+    for (let i = 0; i < 6; i++) {
+      const d = document.createElement('div');
+      d.className = 'drop';
+      stage.appendChild(d);
+      const size = 8 + Math.random() * 10;
+      d.style.width = d.style.height = size + 'px';
+      const dx = (Math.random() - 0.5) * 60;
+      d.animate([
+        { transform: `translate(${sx + dx}px, ${sy}px) scale(1)`, opacity: 0.9 },
+        { transform: `translate(${sx + dx * 2}px, ${sy - 120 - Math.random() * 160}px) scale(.3)`, opacity: 0 },
+      ], { duration: 500 + Math.random() * 300, delay: i * 50, easing: 'ease-out' }).onfinish = () => d.remove();
     }
-    best = best || bubbles.find(b => !b.busy);
-    best.busy = true;
-    const el = best.el;
-    el.classList.add('chosen');
-    const scale = 220 / best.r;
-    requestAnimationFrame(() => {
-      el.style.transform = `translate(${cx - best.r}px, ${cy - best.r}px) scale(${scale})`;
-    });
 
-    const ROLL = 2600;          // 두구두구 길이
-    setTimeout(() => drumroll(ROLL / 1000), 200);
-    setTimeout(() => el.classList.add('wobble'), 900);
-    setTimeout(() => runSlot(name, ROLL - 700), 700);
-    setTimeout(() => { el.classList.remove('wobble'); el.classList.add('shake'); }, 200 + ROLL - 500);
+    const ROLL = 2000;          // 두구두구 길이
+    setTimeout(() => { el.style.transform = at(cx, cy, 1); el.classList.add('wobble'); drumroll(ROLL / 1000); }, LAUNCH);
+    setTimeout(() => runSlot(name, ROLL - 500), LAUNCH + 80);
+    setTimeout(() => { el.classList.remove('wobble'); el.classList.add('shake'); }, LAUNCH + ROLL - 500);
     setTimeout(() => {
-      el.classList.remove('shake', 'chosen');
       el.remove();
-      bubbles.splice(bubbles.indexOf(best), 1);
       $('slot').className = '';
       burst(cx, cy);
       pop();
@@ -820,8 +874,7 @@
       renderHistory();
       drawing = false;
       refreshMain();
-      setTimeout(() => makeBubble(true), 400);
-    }, 200 + ROLL + 150);
+    }, LAUNCH + ROLL + 150);
   }
 
   function showReveal(name, order) {
