@@ -362,6 +362,40 @@
   #listCancel { background: #eef1f7; color: var(--sub); }
   #listSave { background: linear-gradient(135deg, var(--blue), var(--blue2)); color: #fff; box-shadow: 0 8px 20px rgba(79,70,229,.3); }
   #teamCtrl { position: fixed; right: 20px; top: 20px; z-index: 12; gap: 8px; }
+
+  /* ===== 아래 한 줄 도구줄 (11/30) ===== */
+  .toolbar {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 12;
+    align-items: center; gap: 4px; padding: 6px; border-radius: 999px; white-space: nowrap;
+    background: rgba(255,255,255,.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(60,80,160,.14), 0 0 0 1px rgba(255,255,255,.9) inset;
+  }
+  .toolbar .tb {
+    font: inherit; font-size: 16px; font-weight: 800; color: var(--ink);
+    padding: 10px 16px; border-radius: 999px; border: 0; background: transparent; cursor: pointer;
+    transition: background .15s;
+  }
+  .toolbar .tb:hover { background: rgba(99,102,241,.10); }
+  .toolbar .tb.teamGo { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; box-shadow: 0 4px 12px rgba(239,68,68,.25); }
+  .toolbar .sep { width: 1px; height: 22px; background: #d6deef; margin: 0 4px; }
+  .toolbar .seg { background: rgba(230,236,250,.9); box-shadow: none; padding: 3px; backdrop-filter: none; }
+  .toolbar .seg button { font-size: 16px; padding: 7px 14px; }
+  #teamTool .seg button { font-size: 18px; padding: 8px 16px; }
+  #teamTool #reshuffle {
+    position: static; transform: none; margin: 0 4px;
+    font-size: 21px; padding: 11px 30px;
+    box-shadow: 0 6px 16px rgba(79,70,229,.32), inset 0 2px 0 rgba(255,255,255,.35);
+  }
+  #teamTool #backBtn { position: static; box-shadow: none; background: transparent; backdrop-filter: none; font-size: 16px; font-weight: 800; padding: 10px 16px; }
+  #teamTool #backBtn:hover { background: rgba(99,102,241,.10); }
+  #drawBtn { bottom: 168px; }
+  #history { bottom: 86px; max-height: 70px; }
+  #teams { top: 22px; bottom: 96px; }
+  #reveal .card { margin-bottom: 210px; padding: 36px 72px 30px; }
+  #reveal .name { font-size: clamp(72px, 11vw, 160px); }
+  #toast { top: auto; bottom: 90px; }
+  body[data-view="team"] #toast { bottom: 100px; }
+  .listCol textarea { height: min(200px, 28vh); line-height: 1.6; }
 </style>
 </head>
 <body data-view="draw">
@@ -369,24 +403,31 @@
 <div id="stage"></div>
 <div id="slot"></div>
 
-<button id="backBtn">← 뽑기로</button>
+
 
 <!-- 뽑기 -->
 <header class="view v-draw"><h1>오늘의 <span>물방울</span>은 누구?</h1></header>
 <button id="drawBtn" class="view v-draw">뽑기</button>
 <div id="history" class="view"></div>
-<div id="ctrl" class="view v-draw flex">
-  <div class="ctrlRow"><div class="seg sm" id="repSeg"><button data-r="0">중복 피함</button><button data-r="1">중복 허용</button></div></div>
-  <div class="ctrlRow"><button class="smallBtn listOpen">✏️ 명단</button><button class="smallBtn" id="resetBtn">↺ 초기화</button><button class="smallBtn teamGo" id="goTeam">👥 팀 가르기</button></div>
+<div id="toolbar" class="toolbar view v-draw flex">
+  <div class="seg" id="repSeg"><button data-r="0">중복 피함</button><button data-r="1">중복 허용</button></div>
+  <span class="sep"></span>
+  <button class="tb listOpen">✏️ 명단</button>
+  <button class="tb" id="resetBtn">↺ 초기화</button>
+  <span class="sep"></span>
+  <button class="tb teamGo" id="goTeam">👥 팀 가르기</button>
 </div>
 <div id="srcBubble" class="bubble"></div>
 
 <!-- 팀 가르기 -->
-<div id="teamBar" class="view v-team flex">
+<div id="teamTool" class="toolbar view v-team flex">
+  <button class="tb" id="backBtn">🫧 뽑기로</button>
+  <span class="sep"></span>
   <div class="seg teamSeg"><button data-n="2">2팀</button><button data-n="3">3팀</button><button data-n="4">4팀</button><button data-n="5">5팀</button><button data-n="6">6팀</button></div>
+  <button id="reshuffle">팀 가르기</button>
+  <button class="tb listOpen">✏️ 명단</button>
+  <button class="tb" id="teamReset">↺ 초기화</button>
 </div>
-<div id="teamCtrl" class="view v-team flex"><button class="smallBtn listOpen">✏️ 명단</button><button class="smallBtn" id="teamReset">↺ 초기화</button></div>
-<button id="reshuffle" class="view v-team">팀 가르기</button>
 <div id="toast"></div>
 <div id="teams" class="view"></div>
 
@@ -410,18 +451,18 @@
     <div class="listHead">
       <div>
         <h2>우리 반 명단</h2>
-        <p>한 줄에 한 명씩 적어요. 엑셀이나 나이스에서 이름 칸을 복사해 붙여 넣어도 돼요.</p>
+        <p>이름을 쉼표로 이어서 적어요. <b>김철수, 이민수, 박영호</b> 처럼요.</p>
       </div>
       <div class="total" id="listTotal">전체 0명</div>
     </div>
     <div class="listCols">
       <label class="listCol m">
         <div class="colHead"><b><i></i>남학생</b><span id="cntM">0명</span></div>
-        <textarea id="namesM" spellcheck="false" placeholder="김철수&#10;이민수&#10;박영호"></textarea>
+        <textarea id="namesM" spellcheck="false" placeholder="김철수, 이민수, 박영호"></textarea>
       </label>
       <label class="listCol f">
         <div class="colHead"><b><i></i>여학생</b><span id="cntF">0명</span></div>
-        <textarea id="namesF" spellcheck="false" placeholder="김영희&#10;이지아&#10;박서연"></textarea>
+        <textarea id="namesF" spellcheck="false" placeholder="김영희, 이지아, 박서연"></textarea>
       </label>
     </div>
     <div class="listFoot">
@@ -755,6 +796,10 @@
   // ---------- 팀 가르기 ----------
   const TEAM_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#14b8a6'];
   let teamBusy = false;
+  function teamLook(i, n) {
+    if (n === 2) return i === 0 ? { name: '🐳 고래팀', color: '#2563eb' } : { name: '🦈 상어팀', color: '#f97316' };
+    return { name: `${i + 1}팀`, color: TEAM_COLORS[i] };
+  }
   function makeTeams(n) {
     const teams = Array.from({ length: n }, () => ({ m: [], f: [] }));
     const size = (t) => t.m.length + t.f.length;
@@ -772,13 +817,14 @@
     shuffle(list.filter(s => s.g === 'f')).forEach(place);
     return teams.map(t => ({ m: t.m, f: t.f, names: shuffle(t.m.concat(t.f)) }));
   }
-  function teamCard(t, i, hidden) {
+  function teamCard(t, i, hidden, n) {
+    const look = teamLook(i, n || state.teamN);
     const card = document.createElement('div');
     card.className = 'team';
     card.style.animationDelay = (i * 0.05) + 's';
     const h = document.createElement('h2');
-    h.style.background = TEAM_COLORS[i];
-    h.innerHTML = `${i + 1}팀 <small></small>`;
+    h.style.background = look.color;
+    h.innerHTML = `${look.name} <small></small>`;
     const ul = document.createElement('ul');
     t.names.forEach(n => {
       const li = document.createElement('li');
@@ -830,7 +876,7 @@
     const maxLen = Math.max(...state.teams.map(t => t.names.length));
     for (let k = 0; k < maxLen; k++) shuffle(state.teams.map((_, i) => i)).forEach(i => {
       const li = cards[i].querySelectorAll('li')[k];
-      if (li) order.push({ li, card: cards[i], color: TEAM_COLORS[i] });
+      if (li) order.push({ li, card: cards[i], color: teamLook(i, n).color });
     });
     const src = $('srcBubble');
     src.classList.add('on', 'wobble');
@@ -910,6 +956,7 @@
   // ---------- 화면 전환 ----------
   function go(view) {
     if (drawing || teamBusy) return;
+    closeReveal();
     state.view = view;
     save();
     document.body.dataset.view = view;
@@ -984,8 +1031,8 @@
   function openList() {
     if (drawing || teamBusy) return;
     closeReveal();
-    $('namesM').value = state.students.filter(s => s.g === 'm').map(s => s.name).join('\n');
-    $('namesF').value = state.students.filter(s => s.g === 'f').map(s => s.name).join('\n');
+    $('namesM').value = state.students.filter(s => s.g === 'm').map(s => s.name).join(', ');
+    $('namesF').value = state.students.filter(s => s.g === 'f').map(s => s.name).join(', ');
     countList();
     $('listModal').classList.add('show');
     setTimeout(() => $('namesM').focus(), 50);
