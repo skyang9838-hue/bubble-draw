@@ -176,8 +176,8 @@
   .ctrlRow > span { font-size: 15px; font-weight: 800; color: var(--sub); }
   .seg.sm button { font-size: 16px; padding: 7px 14px; }
   .flyName {
-    position: fixed; left: 0; top: 0; z-index: 9; pointer-events: none; white-space: nowrap;
-    font-size: clamp(20px, 2vw, 28px); font-weight: 800; padding: 8px 18px; border-radius: 16px;
+    position: fixed; left: 0; top: 0; z-index: 9; pointer-events: none; white-space: nowrap; text-align: center;
+    font-weight: 800; padding: .2em .2em; border-radius: 14px; line-height: 1.25;
     background: #fff; box-shadow: 0 8px 24px rgba(60,80,160,.25);
   }
   #srcBubble {
@@ -198,19 +198,34 @@
   }
   .seg button.on { background: linear-gradient(135deg, var(--blue), var(--blue2)); color: #fff; }
   #reshuffle {
-    font: inherit; font-size: 20px; font-weight: 800; padding: 14px 26px; border-radius: 999px; border: 0; cursor: pointer;
-    background: #fff; color: var(--blue2); box-shadow: 0 2px 10px rgba(60,80,140,.12);
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 11;
+    font: inherit; font-size: clamp(24px, 2.8vw, 34px); font-weight: 800; color: #fff; border: 0; cursor: pointer;
+    padding: 16px 56px; border-radius: 999px;
+    background: linear-gradient(135deg, var(--blue), var(--blue2));
+    box-shadow: 0 12px 30px rgba(79,70,229,.35), inset 0 2px 0 rgba(255,255,255,.35);
   }
-  #reshuffle[hidden] { display: none; }
+  #reshuffle:disabled { opacity: .45; cursor: default; }
+  .smallBtn {
+    font: inherit; font-size: 16px; font-weight: 800; padding: 10px 16px; border-radius: 999px; border: 0; cursor: pointer;
+    background: var(--card); backdrop-filter: blur(6px); color: var(--ink); box-shadow: 0 2px 10px rgba(60,80,140,.12);
+  }
+  .smallBtn.teamGo { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; }
+  #toast {
+    position: fixed; left: 50%; top: 110px; transform: translateX(-50%); z-index: 25;
+    background: rgba(29,42,68,.85); color: #fff; font-size: 18px; font-weight: 700;
+    padding: 10px 22px; border-radius: 999px; opacity: 0; transition: opacity .2s; pointer-events: none;
+  }
+  #toast.on { opacity: 1; }
   #teams {
-    position: fixed; left: 0; right: 0; top: 96px; bottom: 24px; z-index: 6;
+    position: fixed; left: 0; right: 0; top: 92px; bottom: 104px; z-index: 6;
     padding: 0 24px; gap: 18px; align-items: stretch;
   }
   body[data-view="team"] #teams { display: grid; }
-  #teams.n2 { grid-template-columns: repeat(2, 1fr); }
-  #teams.n3 { grid-template-columns: repeat(3, 1fr); }
-  #teams.n4 { grid-template-columns: repeat(4, 1fr); }
-  #teams.n5, #teams.n6 { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; }
+  /* 한 반 30명까지 한 화면에 크게 */
+  #teams.n2 { grid-template-columns: repeat(2, 1fr); --cols: 3; --fs: clamp(22px, 6.4vh, 64px); }
+  #teams.n3 { grid-template-columns: repeat(3, 1fr); --cols: 2; --fs: clamp(20px, 6.2vh, 62px); }
+  #teams.n4 { grid-template-columns: repeat(4, 1fr); --cols: 2; --fs: clamp(18px, 5.6vh, 56px); }
+  #teams.n5, #teams.n6 { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; --cols: 3; --fs: clamp(16px, 4.6vh, 46px); }
   @media (max-width: 900px) { #teams.n4, #teams.n5, #teams.n6 { grid-template-columns: repeat(2, 1fr); overflow: auto; } }
   .team li.hide { visibility: hidden; }
   .team li.land { animation: land .3s ease-out; }
@@ -227,17 +242,17 @@
   }
   @keyframes teamIn { from { opacity: 0; transform: translateY(16px) scale(.97); } }
   .team h2 {
-    margin: 0; padding: 16px 22px; color: #fff; font-size: 30px; font-weight: 900;
+    margin: 0; padding: 10px 20px; color: #fff; font-size: clamp(22px, 4vh, 34px); font-weight: 900;
     display: flex; justify-content: space-between; align-items: baseline;
   }
   .team h2 small { font-size: 17px; font-weight: 700; opacity: .9; }
   .team ul {
-    list-style: none; margin: 0; padding: 18px; overflow: auto;
-    display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px;
+    list-style: none; margin: 0; padding: 12px; overflow: hidden; flex: 1;
+    display: grid; grid-template-columns: repeat(var(--cols, 2), 1fr); align-content: start; gap: 8px;
   }
   .team li {
-    font-size: clamp(20px, 2vw, 28px); font-weight: 800; padding: 8px 18px; border-radius: 16px;
-    background: #f3f6ff;
+    font-size: var(--fs, 28px); font-weight: 800; padding: .2em .2em; border-radius: 14px; line-height: 1.25;
+    background: #f3f6ff; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
   /* 선생님 몰래 버튼: 오른쪽 아래 1초 꾹 */
@@ -296,6 +311,57 @@
     border-radius: 999px; background: var(--blue); color: #fff; text-decoration: none;
   }
   .stats { font-size: 14px; color: var(--sub); margin-top: 10px; }
+
+  /* 명단 바꾸기 */
+  #listModal {
+    position: fixed; inset: 0; z-index: 35; display: none;
+    background: rgba(20,30,60,.30); backdrop-filter: blur(6px);
+  }
+  #listModal.show { display: grid; place-items: center; animation: fadeIn .2s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; } }
+  .listSheet {
+    width: min(880px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto;
+    background: linear-gradient(180deg, #ffffff 0%, #f7f9ff 100%);
+    border-radius: 32px; padding: 30px 32px 24px;
+    box-shadow: 0 40px 100px rgba(30,50,120,.28), 0 0 0 1px rgba(255,255,255,.8) inset;
+    user-select: text; -webkit-user-select: text;
+    animation: sheetIn .35s cubic-bezier(.2,1.2,.4,1);
+  }
+  @keyframes sheetIn { from { transform: translateY(24px) scale(.97); opacity: 0; } }
+  .listHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  .listHead h2 { margin: 0; font-size: 30px; font-weight: 900; letter-spacing: -0.02em; }
+  .listHead p { margin: 6px 0 0; font-size: 15px; color: var(--sub); line-height: 1.5; }
+  .total {
+    flex: none; font-size: 15px; font-weight: 800; color: var(--blue2);
+    background: #eef0ff; padding: 8px 16px; border-radius: 999px;
+  }
+  .listCols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .listCols { grid-template-columns: 1fr; } }
+  .listCol {
+    border-radius: 22px; background: #fff; padding: 14px;
+    box-shadow: 0 6px 20px rgba(60,80,160,.08), 0 0 0 1.5px var(--line) inset;
+    transition: box-shadow .15s;
+  }
+  .listCol:focus-within { box-shadow: 0 10px 28px rgba(60,80,160,.14), 0 0 0 2.5px var(--accent) inset; }
+  .listCol.m { --accent: #3b82f6; --line: #dbe7fd; --soft: #eff5ff; }
+  .listCol.f { --accent: #ec4899; --line: #fadbea; --soft: #fff1f7; }
+  .colHead { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 10px; }
+  .colHead b { font-size: 19px; font-weight: 900; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+  .colHead b i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .colHead span { font-size: 15px; font-weight: 800; color: var(--accent); background: var(--soft); padding: 4px 12px; border-radius: 999px; }
+  .listCol textarea {
+    width: 100%; height: min(320px, 42vh); resize: none; border: 0; outline: 0;
+    font: inherit; font-size: 20px; font-weight: 600; line-height: 1.7; color: var(--ink);
+    padding: 10px 14px; border-radius: 14px; background: var(--soft);
+  }
+  .listCol textarea::placeholder { color: #a9b4c9; font-weight: 500; font-size: 16px; }
+  .listFoot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+  .listFoot button {
+    font: inherit; font-size: 17px; font-weight: 800; padding: 13px 28px; border-radius: 999px; border: 0; cursor: pointer;
+  }
+  #listCancel { background: #eef1f7; color: var(--sub); }
+  #listSave { background: linear-gradient(135deg, var(--blue), var(--blue2)); color: #fff; box-shadow: 0 8px 20px rgba(79,70,229,.3); }
+  #teamCtrl { position: fixed; right: 20px; top: 20px; z-index: 12; gap: 8px; }
 </style>
 </head>
 <body data-view="draw">
@@ -311,19 +377,21 @@
 <div id="history" class="view"></div>
 <div id="ctrl" class="view v-draw flex">
   <div class="ctrlRow"><div class="seg sm" id="repSeg"><button data-r="0">중복 피함</button><button data-r="1">중복 허용</button></div></div>
-  <div class="ctrlRow"><span>팀 가르기</span><div class="seg sm teamSeg"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></div></div>
+  <div class="ctrlRow"><button class="smallBtn listOpen">✏️ 명단</button><button class="smallBtn" id="resetBtn">↺ 초기화</button><button class="smallBtn teamGo" id="goTeam">👥 팀 가르기</button></div>
 </div>
 <div id="srcBubble" class="bubble"></div>
 
 <!-- 팀 가르기 -->
 <div id="teamBar" class="view v-team flex">
   <div class="seg teamSeg"><button data-n="2">2팀</button><button data-n="3">3팀</button><button data-n="4">4팀</button><button data-n="5">5팀</button><button data-n="6">6팀</button></div>
-  <button id="reshuffle" hidden>🔀 다시 가르기</button>
 </div>
+<div id="teamCtrl" class="view v-team flex"><button class="smallBtn listOpen">✏️ 명단</button><button class="smallBtn" id="teamReset">↺ 초기화</button></div>
+<button id="reshuffle" class="view v-team">팀 가르기</button>
+<div id="toast"></div>
 <div id="teams" class="view"></div>
 
 <div id="empty">
-  <p>아직 명단이 없어요.<br>선생님 화면에서 이름을 넣어 주세요.</p>
+  <p>아직 명단이 없어요.<br>우리 반 이름을 넣어 주세요.</p>
   <button id="emptyOpen">명단 넣기</button>
 </div>
 
@@ -337,19 +405,41 @@
 
 <div id="secret" title=""></div>
 
+<div id="listModal">
+  <div class="listSheet">
+    <div class="listHead">
+      <div>
+        <h2>우리 반 명단</h2>
+        <p>한 줄에 한 명씩 적어요. 엑셀이나 나이스에서 이름 칸을 복사해 붙여 넣어도 돼요.</p>
+      </div>
+      <div class="total" id="listTotal">전체 0명</div>
+    </div>
+    <div class="listCols">
+      <label class="listCol m">
+        <div class="colHead"><b><i></i>남학생</b><span id="cntM">0명</span></div>
+        <textarea id="namesM" spellcheck="false" placeholder="김철수&#10;이민수&#10;박영호"></textarea>
+      </label>
+      <label class="listCol f">
+        <div class="colHead"><b><i></i>여학생</b><span id="cntF">0명</span></div>
+        <textarea id="namesF" spellcheck="false" placeholder="김영희&#10;이지아&#10;박서연"></textarea>
+      </label>
+    </div>
+    <div class="listFoot">
+      <button id="listCancel">취소</button>
+      <button id="listSave">저장</button>
+    </div>
+  </div>
+</div>
+
 <div id="panel">
   <div class="sheet">
     <h2>선생님 화면</h2>
     <p class="lead">아이들 앞 화면에 띄우기 전에 정해 두세요. 이 창은 오른쪽 아래를 1초 꾹 누르거나 <b>Ctrl+Shift+S</b>로 열려요. 닫기는 Esc.</p>
 
     <h3>1. 명단</h3>
-    <div class="lists">
-      <div><label for="namesM">남학생</label><textarea id="namesM" placeholder="이름을 한 줄에 하나씩 (쉼표로 구분해도 돼요)"></textarea></div>
-      <div><label for="namesF">여학생</label><textarea id="namesF" placeholder="이름을 한 줄에 하나씩 (쉼표로 구분해도 돼요)"></textarea></div>
-    </div>
-    <div class="row">
-      <button class="btn primary" id="applyNames">명단 적용</button>
-      <span class="stats">같은 이름이면 정해 둔 상태(빼기·꼭)는 그대로 남아요. 남녀는 팀 가르기에서 고르게 나눌 때 써요.</span>
+    <div class="row" style="margin-top:0">
+      <button class="btn primary listOpen">✏️ 명단 바꾸기</button>
+      <span class="stats" style="margin:0">같은 이름이면 정해 둔 상태(빼기·꼭)는 그대로 남아요.</span>
     </div>
 
     <h3>2. 누르면 상태가 바뀌어요</h3>
@@ -710,10 +800,15 @@
     box.className = 'view n' + state.teamN;
     document.querySelectorAll('.teamSeg button').forEach(b => b.classList.toggle('on', state.view === 'team' && +b.dataset.n === state.teamN));
     document.querySelectorAll('#repSeg button').forEach(b => b.classList.toggle('on', +b.dataset.r === (state.repeat ? 1 : 0)));
-    $('reshuffle').hidden = !state.teams;
+    $('reshuffle').textContent = (state.teams && state.teams.length === state.teamN) ? '🔀 다시 가르기' : '팀 가르기';
+    $('reshuffle').disabled = teamBusy;
     if (teamBusy) return;
     box.innerHTML = '';
-    if (!state.teams) return;
+    if (!state.teams || state.teams.length !== state.teamN) {
+      // 아직 안 나눴으면 빈 팀 칸만
+      for (let i = 0; i < state.teamN; i++) { const c = teamCard({ names: [], m: [] }, i, false); c.querySelector('small').textContent = ''; box.appendChild(c); }
+      return;
+    }
     state.teams.forEach((t, i) => { const c = teamCard(t, i, false); box.appendChild(c); updateCount(c); });
   }
   // 물방울이 하나씩 터지며 이름이 팀 칸으로 슝
@@ -750,6 +845,8 @@
         fly.className = 'flyName';
         fly.textContent = o.li.textContent;
         fly.style.color = o.color;
+        fly.style.fontSize = getComputedStyle(o.li).fontSize;
+        fly.style.width = to.width + 'px';
         document.body.appendChild(fly);
         const cx = from.left + from.width / 2, cy = from.top + from.height / 2;
         const fx = cx - to.width / 2, fy = cy - to.height / 2;
@@ -788,8 +885,24 @@
       ], { duration: 450, easing: 'ease-out' }).onfinish = () => d.remove();
     }
   }
-  document.querySelectorAll('.teamSeg button').forEach(b => b.addEventListener('click', () => divide(+b.dataset.n)));
+  // 팀 수는 고르기만, 가운데 버튼으로 가르기
+  document.querySelectorAll('.teamSeg button').forEach(b => b.addEventListener('click', () => {
+    if (teamBusy) return;
+    state.teamN = +b.dataset.n; save(); renderTeams();
+  }));
   $('reshuffle').addEventListener('click', () => divide(state.teamN));
+  $('goTeam').addEventListener('click', () => go('team'));
+  let toastT = null;
+  function toast(msg) {
+    $('toast').textContent = msg; $('toast').classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 1400);
+  }
+  $('resetBtn').addEventListener('click', () => {
+    if (drawing) return;
+    closeReveal();
+    state.drawn = []; save(); renderHistory(); refreshMain();
+    toast('처음부터 다시 뽑아요');
+  });
   document.querySelectorAll('#repSeg button').forEach(b => b.addEventListener('click', () => {
     state.repeat = b.dataset.r === '1'; save(); refreshMain();
   }));
@@ -820,8 +933,6 @@
   // ---------- 선생님 화면 ----------
   function openPanel() {
     closeReveal();
-    $('namesM').value = state.students.filter(s => s.g === 'm').map(s => s.name).join('\n');
-    $('namesF').value = state.students.filter(s => s.g === 'f').map(s => s.name).join('\n');
     renderRoster();
     $('panel').classList.add('show');
   }
@@ -863,7 +974,34 @@
     if (raw.length === 1 && raw[0].includes(' ')) return raw[0].split(/\s+/);
     return raw;
   }
-  $('applyNames').addEventListener('click', () => {
+  // 명단 바꾸기 창
+  const listOpen = () => $('listModal').classList.contains('show');
+  function countList() {
+    const m = new Set(parseNames($('namesM').value)).size, f = new Set(parseNames($('namesF').value)).size;
+    $('cntM').textContent = m + '명'; $('cntF').textContent = f + '명';
+    $('listTotal').textContent = `전체 ${m + f}명`;
+  }
+  function openList() {
+    if (drawing || teamBusy) return;
+    closeReveal();
+    $('namesM').value = state.students.filter(s => s.g === 'm').map(s => s.name).join('\n');
+    $('namesF').value = state.students.filter(s => s.g === 'f').map(s => s.name).join('\n');
+    countList();
+    $('listModal').classList.add('show');
+    setTimeout(() => $('namesM').focus(), 50);
+  }
+  function closeList() { $('listModal').classList.remove('show'); }
+  document.querySelectorAll('.listOpen').forEach(b => b.addEventListener('click', openList));
+  $('namesM').addEventListener('input', countList);
+  $('namesF').addEventListener('input', countList);
+  $('listCancel').addEventListener('click', closeList);
+  $('listModal').addEventListener('click', (e) => { if (e.target === $('listModal')) closeList(); });
+  $('teamReset').addEventListener('click', () => {
+    if (teamBusy) return;
+    state.teams = null; save(); renderTeams();
+    toast('팀을 비웠어요');
+  });
+  $('listSave').addEventListener('click', () => {
     const seen = new Set();
     const old = new Map(state.students.map(s => [s.name, s.mode]));
     const next = [];
@@ -878,14 +1016,16 @@
     state.drawn = state.drawn.filter(n => seen.has(n));
     state.teams = null;
     save();
-    renderRoster();
+    closeList();
+    renderRoster(); renderHistory(); refreshMain();
+    toast(`명단을 저장했어요 · ${next.length}명`);
   });
   $('undo').addEventListener('click', () => { state.drawn.pop(); save(); renderRoster(); renderHistory(); });
   $('resetDraw').addEventListener('click', () => { state.drawn = []; save(); renderRoster(); renderHistory(); });
   $('resetModes').addEventListener('click', () => { state.students.forEach(s => s.mode = 'normal'); save(); renderRoster(); });
   $('soundBtn').addEventListener('click', () => { state.sound = !state.sound; save(); renderRoster(); });
   $('closePanel').addEventListener('click', closePanel);
-  $('emptyOpen').addEventListener('click', openPanel);
+  $('emptyOpen').addEventListener('click', openList);
   $('panel').addEventListener('click', (e) => { if (e.target === $('panel')) closePanel(); });
 
   // 오른쪽 아래 1초 꾹
@@ -903,6 +1043,7 @@
   secret.addEventListener('contextmenu', (e) => e.preventDefault());
 
   document.addEventListener('keydown', (e) => {
+    if (listOpen()) { if (e.key === 'Escape') closeList(); return; }
     const panelOpen = $('panel').classList.contains('show');
     if (e.ctrlKey && e.shiftKey && (e.key === 'S' || e.key === 's')) { e.preventDefault(); panelOpen ? closePanel() : openPanel(); return; }
     if (e.key === 'Escape') { panelOpen ? closePanel() : closeReveal(); return; }
